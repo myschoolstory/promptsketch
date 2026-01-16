@@ -25,6 +25,23 @@
     @apply bg-background text-foreground;
     background-image: url("https://www.transparenttextures.com/patterns/natural-paper.png");
   }
+  /* Custom pencil-like scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-foreground/20 rounded-full hover:bg-foreground/40 transition-colors;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+}
+@keyframes jiggle {
+  0% { transform: rotate(-1deg); }
+  50% { transform: rotate(1.5deg); }
+  100% { transform: rotate(-1deg); }
 }
 @layer components {
   .sketch-border {
@@ -38,5 +55,8 @@
   }
   .sketch-input {
     @apply w-full px-4 py-2 border-2 border-foreground rounded-sketch-sm bg-transparent focus:outline-none focus:ring-0;
+  }
+  .animate-jiggle-hover:hover {
+    animation: jiggle 0.3s ease-in-out infinite;
   }
 }
