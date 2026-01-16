@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Palette, Zap } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Toaster } from '@/components/ui/sonner';
 export function HomePage() {
   return (
     <div className="min-h-screen bg-background relative selection:bg-black selection:text-white">
@@ -60,7 +59,6 @@ export function HomePage() {
           Note: This project has AI capabilities. There is a limit on the number of requests across all user apps.
         </p>
       </footer>
-      <Toaster richColors />
     </div>
   );
 }

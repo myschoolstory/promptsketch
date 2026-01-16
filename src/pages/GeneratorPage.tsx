@@ -4,7 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { ImageUploader } from '@/components/ImageUploader';
 import { MessageRenderer } from '@/components/MessageRenderer';
 import { chatService } from '@/lib/chat';
-import { Wand2, Send, PlusCircle, Sparkles } from 'lucide-react';
+import { Wand2, Send, PlusCircle, Sparkles, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Message } from '../../worker/types';
 export function GeneratorPage() {
@@ -27,7 +27,10 @@ export function GeneratorPage() {
   }, [sessionId]);
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      scrollRef.current.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
     }
   }, [messages, streamingContent]);
   const loadMessages = async () => {
@@ -47,7 +50,7 @@ export function GeneratorPage() {
     setIsGenerating(true);
     setStreamingContent('');
     setInput('');
-    // Optimistic UI for user message
+    // Optimistic UI
     const userMsg: Message = {
       id: crypto.randomUUID(),
       role: 'user',
@@ -86,13 +89,13 @@ export function GeneratorPage() {
   };
   return (
     <AppLayout className="bg-background flex flex-col h-screen overflow-hidden">
-      <div className="flex-1 flex flex-col max-w-5xl mx-auto w-full px-4 py-6 md:py-8 h-full">
-        <header className="flex items-center justify-between mb-6">
+      <div className="flex-1 flex flex-col max-w-5xl mx-auto w-full px-4 pt-12 md:pt-16 h-full overflow-hidden relative">
+        <header className="flex items-center justify-between mb-6 shrink-0">
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-sketch">Sketchbook</h1>
             <div className="hidden sm:flex items-center gap-2 bg-accent/30 px-3 py-1 sketch-border scale-90">
-              <Sparkles className="w-3 h-3" />
-              <span className="text-[10px] font-sketch">Llama-4 Scout Engine</span>
+              <Sparkles className="w-3 h-3 text-primary" />
+              <span className="text-[10px] font-sketch uppercase">Llama-4 Scout Engine</span>
             </div>
           </div>
           <button
@@ -108,12 +111,12 @@ export function GeneratorPage() {
         </header>
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto pr-4 space-y-8 scroll-smooth pb-32"
+          className="flex-1 overflow-y-auto pr-2 space-y-8 scroll-smooth pb-4"
         >
           {messages.length === 0 && !isGenerating && (
-            <div className="flex flex-col items-center justify-center h-full text-center space-y-6 opacity-60">
+            <div className="flex flex-col items-center justify-center h-full text-center space-y-6 opacity-60 py-10">
               <div className="w-20 h-20 sketch-border flex items-center justify-center bg-muted rotate-3">
-                 <Sparkles className="w-10 h-10 animate-pulse" />
+                 <Sparkles className="w-10 h-10 animate-pulse text-foreground" />
               </div>
               <div className="max-w-md">
                 <p className="font-sketch text-2xl">Blank Canvas</p>
@@ -128,10 +131,10 @@ export function GeneratorPage() {
             <MessageRenderer role="assistant" content={streamingContent} isStreaming={true} />
           )}
         </div>
-        <div className="fixed bottom-0 left-0 right-0 md:left-64 p-4 md:p-8 bg-gradient-to-t from-background via-background/90 to-transparent z-10">
+        <div className="shrink-0 p-4 md:p-6 bg-background/80 backdrop-blur-sm border-t-2 border-dashed border-foreground/10 z-10">
           <div className="max-w-3xl mx-auto space-y-4">
             {image && (
-              <div className="relative w-24 h-24 sketch-border rotate-[-2deg] overflow-hidden animate-in fade-in zoom-in group">
+              <div className="relative w-24 h-24 sketch-border rotate-[-2deg] overflow-hidden animate-in fade-in zoom-in group mb-2">
                 <img src={image} className="w-full h-full object-cover" alt="Draft" />
                 <button
                   onClick={() => setImage(null)}
@@ -141,33 +144,38 @@ export function GeneratorPage() {
                 </button>
               </div>
             )}
-            <form onSubmit={handleGenerate} className="relative group">
-              <div className="absolute -left-12 bottom-2 hidden md:block">
+            <form onSubmit={handleGenerate} className="relative flex items-center gap-3">
+              <div className="shrink-0">
                  <ImageUploader
-                  className="h-10 w-10 !p-0 !rounded-full overflow-hidden border-2 border-foreground hover:scale-110 transition-transform"
+                  className="h-12 w-12 !p-0 !rounded-full overflow-hidden border-2 border-foreground hover:scale-110 transition-transform shadow-sm"
                   selectedImage={null}
                   onImageSelected={setImage}
                   onClear={() => setImage(null)}
                 />
               </div>
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={image ? "Describe desired style (e.g., Cyberpunk, Oil Painting)..." : "Ask for a prompt or upload an image..."}
-                className="sketch-input w-full pr-16 h-14 text-lg font-display bg-white dark:bg-zinc-900 shadow-sm"
-                disabled={isGenerating}
-              />
-              <button
-                type="submit"
-                disabled={isGenerating || (!input.trim() && !image)}
-                className="absolute right-2 top-2 p-2 sketch-button !shadow-none !px-4 hover:bg-accent disabled:opacity-50"
-              >
-                {isGenerating ? <Wand2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-              </button>
+              <div className="relative flex-1">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={image ? "Describe style (Cyberpunk, Oil...)" : "Refine prompt or upload vision..."}
+                  className="sketch-input w-full pr-14 h-14 text-base md:text-lg font-display bg-white dark:bg-zinc-900 shadow-sm"
+                  disabled={isGenerating}
+                />
+                <button
+                  type="submit"
+                  disabled={isGenerating || (!input.trim() && !image)}
+                  className="absolute right-2 top-2 p-2 sketch-button !shadow-none !px-4 hover:bg-accent disabled:opacity-50"
+                >
+                  {isGenerating ? <Wand2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                </button>
+              </div>
             </form>
-            <p className="text-[10px] text-center text-muted-foreground font-sketch uppercase tracking-widest">
-              Llama-4 Scout Optimized • High Fidelity Visions
-            </p>
+            <div className="flex items-center justify-center gap-2 opacity-50">
+              <Info className="w-3 h-3" />
+              <p className="text-[10px] text-center font-sketch uppercase tracking-widest">
+                AI Vision enabled • Usage limits apply across all user apps
+              </p>
+            </div>
           </div>
         </div>
       </div>

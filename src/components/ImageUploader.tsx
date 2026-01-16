@@ -57,29 +57,37 @@ export function ImageUploader({ onImageSelected, selectedImage, onClear, classNa
       <div className={cn("relative sketch-card overflow-hidden h-64", className)}>
         <img src={selectedImage} alt="Selected" className="w-full h-full object-cover" />
         <button
+          type="button"
           onClick={(e) => { e.stopPropagation(); onClear(); }}
-          className="absolute top-2 right-2 p-1 bg-background border-2 border-foreground rounded-full hover:bg-muted"
+          className="absolute top-2 right-2 p-1 bg-background border-2 border-foreground rounded-full hover:bg-muted z-10"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
     );
   }
+  const isSmall = className?.includes('h-10') || className?.includes('w-10');
   return (
     <div
       {...getRootProps()}
       className={cn(
-        "sketch-card h-64 flex flex-col items-center justify-center cursor-pointer transition-colors border-dashed",
-        isDragActive ? "bg-accent" : "bg-card",
+        "sketch-card h-64 flex flex-col items-center justify-center cursor-pointer transition-all border-dashed",
+        isDragActive ? "bg-accent scale-95" : "bg-card hover:bg-muted/50",
         className
       )}
     >
       <input {...getInputProps()} />
-      <UploadCloud className="w-12 h-12 mb-4 text-muted-foreground" />
-      <p className="font-sketch text-center px-4">
-        {isDragActive ? "Drop the sketch here!" : "Drag & drop an image or click to browse"}
-      </p>
-      <span className="text-xs text-muted-foreground mt-2">Maximum 800px resized internally</span>
+      {isSmall ? (
+        <UploadCloud className="w-5 h-5 text-foreground" />
+      ) : (
+        <>
+          <UploadCloud className="w-12 h-12 mb-4 text-muted-foreground" />
+          <p className="font-sketch text-center px-4">
+            {isDragActive ? "Drop the sketch here!" : "Drag & drop an image or click to browse"}
+          </p>
+          <span className="text-xs text-muted-foreground mt-2">Maximum 800px resized internally</span>
+        </>
+      )}
     </div>
   );
 }
