@@ -1,15 +1,18 @@
 import { Moon, Sun } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
-
 interface ThemeToggleProps {
   className?: string;
 }
-
 export function ThemeToggle({ className = "absolute top-4 right-4" }: ThemeToggleProps) {
-  const { isDark, toggleTheme } = useTheme();
-
+  const { isDark, toggleTheme, mounted } = useTheme();
+  if (!mounted) {
+    return (
+      <Button variant="ghost" size="icon" className={`${className} opacity-0`}>
+        <div className="h-5 w-5" />
+      </Button>
+    );
+  }
   return (
     <Button
       onClick={toggleTheme}

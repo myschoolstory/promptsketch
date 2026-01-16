@@ -10,7 +10,7 @@ export class ChatHandler {
       baseURL: aiGatewayUrl,
       apiKey: apiKey
     });
-    this.model = model;
+    this.model = model || '@cf/meta/llama-4-scout-17b-16e-instruct';
   }
   async processMessage(
     message: MessageContent,
@@ -126,7 +126,7 @@ export class ChatHandler {
     const followUpCompletion = await this.client.chat.completions.create({
       model: this.model,
       messages: [
-        { role: 'system', content: 'You are an illustrative prompt generator. Summarize tool findings if any.' },
+        { role: 'system', content: 'You are PromptSketch, powered by Llama-4 Scout. Use the technical findings to refine your artistic prompt.' },
         ...history.slice(-3).map(m => ({ role: m.role, content: m.content })),
         { role: 'user', content: userMessage },
         { role: 'assistant', content: null, tool_calls: openAiToolCalls },
@@ -144,9 +144,10 @@ export class ChatHandler {
     return [
       {
         role: 'system',
-        content: `You are PromptSketch, a master illustrator and AI prompt engineer. 
-        Your goal is to look at images or descriptions and generate rich, evocative prompts for models like Midjourney or Flux. 
-        Focus on style, medium, lighting, and mood. If an image is provided, describe it in technical and artistic detail.`
+        content: `You are PromptSketch, a master illustrator and AI prompt engineer powered by Llama-4 Scout.
+        Your goal is to generate rich, evocative prompts for models like Midjourney or Flux.
+        Focus on technical artistic descriptors: chromatic aberration, subsurface scattering, chiaroscuro, Rule of Thirds, and specific artistic eras.
+        If an image is provided, perform a deep visual analysis of its composition, color theory, and inferred narrative.`
       },
       ...history.slice(-5).map(m => ({ role: m.role, content: m.content })),
       { role: 'user', content: userMessage }

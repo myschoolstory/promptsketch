@@ -10,7 +10,7 @@ export class ChatAgent extends Agent<Env, ChatState> {
     messages: [],
     sessionId: crypto.randomUUID(),
     isProcessing: false,
-    model: 'google-ai-studio/gemini-2.0-flash'
+    model: '@cf/meta/llama-4-scout-17b-16e-instruct'
   };
   async onStart(): Promise<void> {
     this.chatHandler = new ChatHandler(
@@ -37,14 +37,19 @@ export class ChatAgent extends Agent<Env, ChatState> {
   }
   private async handleChatMessage(body: { message?: string; image?: string; model?: string; stream?: boolean }): Promise<Response> {
     const { message, image, model, stream } = body;
-    if (model && model !== this.state.model) {
-      this.setState({ ...this.state, model });
-      this.chatHandler?.updateModel(model);
+    // Update model if requested
+    const targetModel = model || this.state.model;
+    if (targetModel !== this.state.model) {
+      this.setState({ ...this.state, model: targetModel });
+      this.chatHandler?.updateModel(targetModel);
     }
     let content: MessageContent;
     if (image) {
       content = [
-        { type: 'text', text: message || 'Analyze this image and generate a detailed prompt for an AI art generator.' },
+        { 
+          type: 'text', 
+          text: message || 'Analyze this image with your Llama-4 vision capabilities. Provide a prompt engineering masterpiece: describe lighting, brushwork, medium, and atmospheric depth for a high-end AI art generator like Flux or Midjourney.' 
+        },
         { type: 'image_url', image_url: { url: image } }
       ];
     } else {
@@ -58,6 +63,8 @@ export class ChatAgent extends Agent<Env, ChatState> {
     });
     try {
       if (!this.chatHandler) throw new Error('Handler not ready');
+      // Ensure ChatHandler is using current model
+      this.chatHandler.updateModel(this.state.model);
       if (stream) {
         const { readable, writable } = new TransformStream();
         const writer = writable.getWriter();
@@ -69,9 +76,10 @@ export class ChatAgent extends Agent<Env, ChatState> {
               content,
               this.state.messages,
               (chunk) => {
+                const currentStream = (this.state.streamingMessage || '') + chunk;
                 this.setState({
                   ...this.state,
-                  streamingMessage: (this.state.streamingMessage || '') + chunk
+                  streamingMessage: currentStream
                 });
                 writer.write(encoder.encode(chunk));
               }
@@ -84,8 +92,9 @@ export class ChatAgent extends Agent<Env, ChatState> {
               streamingMessage: ''
             });
           } catch (e) {
-            writer.write(encoder.encode('Error processing...'));
-            this.setState({ ...this.state, isProcessing: false });
+            console.error('Streaming error:', e);
+            writer.write(encoder.encode('The ink is running dry... (Error processing request)'));
+            this.setState({ ...this.state, isProcessing: false, streamingMessage: '' });
           } finally {
             writer.close();
           }
