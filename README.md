@@ -1,6 +1,6 @@
 # Cloudflare AI Chat Agent
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/myschoolstory/promptsketch)
 
 A production-ready AI chat application built on Cloudflare Workers with Durable Objects for stateful multi-session conversations. Features streaming responses, tool calling (web search, weather), model switching (Gemini via Cloudflare AI Gateway), and a modern React UI.
 
@@ -132,7 +132,7 @@ bun cf-typegen  # or wrangler types
    bun run deploy  # or wrangler deploy
    ```
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/myschoolstory/promptsketch)
 
 The app deploys as a single Worker with Pages assets. Static assets are served automatically via `assets` config.
 
