@@ -1,138 +1,66 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Sparkles, Palette, Zap } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Toaster } from '@/components/ui/sonner';
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
-    }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
+    <div className="min-h-screen bg-background relative selection:bg-black selection:text-white">
       <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
+        <div className="text-center space-y-8">
+          <div className="inline-block sketch-border px-6 py-2 bg-yellow-100 dark:bg-yellow-900 rotate-[-2deg]">
+            <span className="font-sketch text-xl">v1.0 Vision Core</span>
           </div>
-        </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
+          <h1 className="text-6xl md:text-9xl font-sketch leading-tight tracking-tighter">
+            Prompt<span className="italic underline decoration-4 underline-offset-8">Sketch</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
+          <p className="max-w-2xl mx-auto font-display text-xl md:text-2xl text-muted-foreground">
+            Transform your visual inspirations into detailed AI art prompts with an illustrative touch.
           </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 pt-10">
+            <Link to="/generator" className="sketch-button px-12 py-5 text-2xl">
+              Start Sketching
+              <Sparkles className="ml-3 w-6 h-6" />
+            </Link>
+            <a href="https://github.com" target="_blank" className="font-sketch text-lg underline underline-offset-4 hover:opacity-70 transition-opacity">
+              View Sketchbook
+            </a>
           </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-32 max-w-5xl mx-auto">
+            <div className="sketch-card flex flex-col items-center text-center space-y-4">
+              <div className="p-4 bg-blue-100 rounded-full dark:bg-blue-900">
+                <Palette className="w-8 h-8" />
               </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
+              <h3 className="font-sketch text-2xl">Artistic Vision</h3>
+              <p className="font-display">Our AI speaks the language of painters, photographers, and digital artists.</p>
+            </div>
+            <div className="sketch-card flex flex-col items-center text-center space-y-4 rotate-1">
+              <div className="p-4 bg-green-100 rounded-full dark:bg-green-900">
+                <Zap className="w-8 h-8" />
               </div>
+              <h3 className="font-sketch text-2xl">Lightning Fast</h3>
+              <p className="font-display">Get evocative prompts in seconds, optimized for Flux and Midjourney.</p>
             </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
+            <div className="sketch-card flex flex-col items-center text-center space-y-4 -rotate-1">
+              <div className="p-4 bg-purple-100 rounded-full dark:bg-purple-900">
+                <Sparkles className="w-8 h-8" />
+              </div>
+              <h3 className="font-sketch text-2xl">Style Refinement</h3>
+              <p className="font-display">Use the sketchbook chat to tweak and refine your prompts effortlessly.</p>
             </div>
-          </>
-        )}
-      </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
+          </div>
+        </div>
+      </main>
+      <footer className="py-12 text-center border-t-2 border-dashed border-foreground mt-20">
+        <p className="font-sketch text-muted-foreground">
+          Built with 🖌️ and Cloudflare Workers
+        </p>
+        <p className="text-xs text-muted-foreground mt-4 max-w-md mx-auto px-4 italic">
+          Note: This project has AI capabilities. There is a limit on the number of requests across all user apps.
+        </p>
       </footer>
-
-      <Toaster richColors closeButton />
+      <Toaster richColors />
     </div>
-  )
+  );
 }
